@@ -3,8 +3,8 @@ from typing import Any
 
 import httpx
 import importlib_metadata
-import re
 from nonebot import logger
+from packaging.version import InvalidVersion, Version
 
 try:  # py311+
     import tomllib  # type: ignore[import-not-found]
@@ -72,25 +72,17 @@ def get_plugin_module_list() -> list[str]:
     return plugin_list
 
 
-def _normalize_version(version_str: str) -> tuple:
-    parts: list[str] = re.split(r'[.+-]', version_str)
-    return tuple(int(part) if part.isdigit() else part for part in parts)
-
-
 def _is_newer_version(latest_version: str, current_version: str) -> bool:
     try:
-        from packaging.version import Version  # type: ignore[import]
-
         return Version(latest_version) > Version(current_version)
-    except Exception:
-        return _normalize_version(latest_version) > _normalize_version(current_version)
+    except InvalidVersion:
+        return False
 
 
 async def get_plugin_info_list(plugin_list: list[str]) -> list[NBPluginMetadata]:
     import httpx
     import asyncio
     import importlib.metadata
-    from nonebot import logger
 
     plugin_info_list: list[NBPluginMetadata] = []
 
