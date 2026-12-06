@@ -83,7 +83,6 @@ async def get_plugin_info_list(plugin_list: list[str]) -> list[NBPluginMetadata]
     import httpx
     import asyncio
     import importlib.metadata
-    from nonebot import logger
 
     plugin_info_list: list[NBPluginMetadata] = []
 
